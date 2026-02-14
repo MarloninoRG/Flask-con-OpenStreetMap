@@ -1,122 +1,99 @@
-/* ===== Reset básico ===== */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+/* style.css - Estilos básicos para la aplicación */
 
-/* ===== Fondo general ===== */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
-/* ===== Contenedor principal ===== */
-body > * {
-    background: white;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-    text-align: center;
-    width: 90%;
-    max-width: 600px;
-    animation: fadeIn 0.8s ease;
-}
-
-/* ===== Animación ===== */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ===== Títulos ===== */
 h1, h2, h3 {
     color: #333;
-    margin-bottom: 15px;
 }
 
-/* ===== Texto ===== */
-p {
-    color: #666;
-    margin-bottom: 20px;
-}
-
-/* ===== Enlaces ===== */
-a {
-    text-decoration: none;
+h1 {
     color: white;
-    background: linear-gradient(45deg, #667eea, #764ba2);
-    padding: 12px 20px;
-    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+p {
+    color: white;
+    text-align: center;
+    font-size: 18px;
+}
+
+a {
+    display: inline-block;
+    padding: 12px 24px;
+    background: white;
+    color: #667eea;
+    text-decoration: none;
+    border-radius: 25px;
+    margin: 20px auto;
+    display: block;
+    width: fit-content;
     font-weight: bold;
-    transition: 0.3s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
 }
 
 a:hover {
-    transform: scale(1.05);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* ===== Formulario ===== */
 form {
-    margin-bottom: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin: 20px 0;
 }
 
-input[type="text"] {
-    width: 70%;
-    padding: 12px;
-    border-radius: 10px;
-    border: 2px solid #ddd;
-    outline: none;
-    transition: 0.3s;
+input[type="text"],
+input[type="number"] {
+    padding: 10px;
     font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    width: 300px;
+    margin-right: 10px;
 }
 
-input[type="text"]:focus {
+input[type="text"]:focus,
+input[type="number"]:focus {
+    outline: none;
     border-color: #667eea;
-    box-shadow: 0 0 10px rgba(102,126,234,0.4);
 }
 
-/* ===== Botón ===== */
 button {
-    padding: 12px 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #667eea;
+    color: white;
     border: none;
-    border-radius: 10px;
-    background: linear-gradient(45deg, #43e97b, #38f9d7);
-    font-weight: bold;
+    border-radius: 5px;
     cursor: pointer;
-    transition: 0.3s;
+    transition: background 0.3s;
 }
 
 button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    background: #5568d3;
 }
 
-/* ===== Mensaje de error ===== */
-p {
-    font-size: 15px;
-}
-
-p:has(+ #map) {
-    color: #ff4d4d;
-    font-weight: bold;
-}
-
-/* ===== Mapa ===== */
 #map {
     margin-top: 20px;
-    border-radius: 15px;
-    overflow: hidden;
-    border: 3px solid #667eea;
+    border: 2px solid #ddd;
+}
+
+.controls {
+    background: white !important;
+}
+
+.controls h4 {
+    margin-top: 0;
+    color: #667eea;
 }

@@ -3,10 +3,54 @@
 <head>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <title>Mapa</title>
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet/dist/leaflet.css"
-    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .controls select, .controls input {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        .controls button {
+            padding: 8px 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .controls button:hover {
+            background: #45a049;
+        }
+        
+        .service-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 4px;
+        }
+        
+        .loading {
+            display: none;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .custom-icon {
+            background-color: #4CAF50;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+    </style>
 </head>
 <body>
 
@@ -18,26 +62,196 @@
 </form>
 
 {% if error %}
-<p>No se encontró el lugar</p>
+<p style="color: red;">No se encontró el lugar</p>
 {% endif %}
 
 {% if lat %}
 <h3>{{ nombre }}</h3>
 
-<div id="map" style="height: 400px;"></div>
+<!-- Controles para buscar servicios cercanos -->
+<div class="controls">
+    <h4>Buscar servicios cercanos:</h4>
+    <select id="tipoServicio">
+        <option value="gasolineras">🚗 Gasolineras</option>
+        <option value="hospitales">🏥 Hospitales/Clínicas</option>
+        <option value="restaurantes">🍽️ Restaurantes</option>
+        <option value="farmacias">💊 Farmacias</option>
+        <option value="bancos">🏦 Bancos/ATM</option>
+        <option value="supermercados">🛒 Supermercados</option>
+        <option value="escuelas">🏫 Escuelas</option>
+        <option value="all">📍 Todos los servicios</option>
+    </select>
+    
+    <input type="number" id="radio" placeholder="Radio (metros)" value="1000" min="100" max="5000">
+    
+    <button onclick="buscarServicios()">Buscar servicios</button>
+    <button onclick="limpiarMarcadores()" style="background: #f44336;">Limpiar</button>
+    
+    <div class="loading" id="loading">Buscando servicios...</div>
+    <div class="service-info" id="serviceInfo" style="display: none;"></div>
+</div>
+
+<div id="map" style="height: 500px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script>
+    // Inicializar el mapa
     var map = L.map('map').setView([{{ lat }}, {{ lon }}], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap'
     }).addTo(map);
 
-    L.marker([{{ lat }}, {{ lon }}])
+    // Marcador principal del lugar buscado
+    var mainMarker = L.marker([{{ lat }}, {{ lon }}])
         .addTo(map)
-        .bindPopup("{{ nombre }}")
+        .bindPopup("<b>{{ nombre }}</b>")
         .openPopup();
+
+    // Array para almacenar los marcadores de servicios
+    var serviciosMarkers = [];
+    
+    // Círculo para mostrar el radio de búsqueda
+    var searchCircle = null;
+
+    // Iconos personalizados para diferentes tipos de servicios
+    var iconos = {
+        'fuel': '⛽',
+        'hospital': '🏥',
+        'clinic': '🏥',
+        'restaurant': '🍽️',
+        'pharmacy': '💊',
+        'bank': '🏦',
+        'atm': '💰',
+        'supermarket': '🛒',
+        'school': '🏫',
+        'default': '📍'
+    };
+
+    function buscarServicios() {
+        const tipoServicio = document.getElementById('tipoServicio').value;
+        const radio = document.getElementById('radio').value;
+        const loading = document.getElementById('loading');
+        const serviceInfo = document.getElementById('serviceInfo');
+        
+        // Mostrar indicador de carga
+        loading.style.display = 'block';
+        serviceInfo.style.display = 'none';
+        
+        // Limpiar marcadores anteriores
+        limpiarMarcadores();
+        
+        // Dibujar círculo de búsqueda
+        if (searchCircle) {
+            map.removeLayer(searchCircle);
+        }
+        searchCircle = L.circle([{{ lat }}, {{ lon }}], {
+            radius: parseInt(radio),
+            color: '#4CAF50',
+            fillColor: '#4CAF50',
+            fillOpacity: 0.1
+        }).addTo(map);
+        
+        // Hacer petición al backend
+        fetch('/api/servicios-cercanos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                lat: {{ lat }},
+                lon: {{ lon }},
+                radio: parseInt(radio),
+                tipo_servicio: tipoServicio
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            loading.style.display = 'none';
+            
+            if (data.success) {
+                const servicios = data.servicios;
+                
+                // Mostrar información
+                serviceInfo.style.display = 'block';
+                serviceInfo.innerHTML = `
+                    <strong>Resultados:</strong> Se encontraron ${data.total} servicios<br>
+                    <small>Radio de búsqueda: ${radio} metros</small>
+                `;
+                
+                // Agregar marcadores para cada servicio
+                servicios.forEach(servicio => {
+                    const icono = iconos[servicio.amenity] || iconos['default'];
+                    
+                    // Crear icono HTML personalizado
+                    const customIcon = L.divIcon({
+                        html: `<div style="font-size: 24px;">${icono}</div>`,
+                        className: 'custom-marker',
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15],
+                        popupAnchor: [0, -15]
+                    });
+                    
+                    const marker = L.marker([servicio.lat, servicio.lon], {
+                        icon: customIcon
+                    }).addTo(map);
+                    
+                    // Crear popup con información
+                    let popupContent = `<b>${servicio.nombre}</b><br>`;
+                    popupContent += `Tipo: ${servicio.amenity}<br>`;
+                    
+                    // Agregar información adicional si está disponible
+                    if (servicio.tags.address) {
+                        popupContent += `Dirección: ${servicio.tags.address}<br>`;
+                    }
+                    if (servicio.tags.phone) {
+                        popupContent += `Teléfono: ${servicio.tags.phone}<br>`;
+                    }
+                    if (servicio.tags.opening_hours) {
+                        popupContent += `Horario: ${servicio.tags.opening_hours}<br>`;
+                    }
+                    
+                    marker.bindPopup(popupContent);
+                    serviciosMarkers.push(marker);
+                });
+                
+                // Ajustar el mapa para mostrar todos los marcadores
+                if (servicios.length > 0) {
+                    const group = new L.featureGroup([mainMarker, ...serviciosMarkers]);
+                    map.fitBounds(group.getBounds().pad(0.1));
+                }
+            } else {
+                serviceInfo.style.display = 'block';
+                serviceInfo.innerHTML = `<span style="color: red;">Error: ${data.error}</span>`;
+            }
+        })
+        .catch(error => {
+            loading.style.display = 'none';
+            serviceInfo.style.display = 'block';
+            serviceInfo.innerHTML = `<span style="color: red;">Error al buscar servicios: ${error}</span>`;
+            console.error('Error:', error);
+        });
+    }
+
+    function limpiarMarcadores() {
+        // Eliminar todos los marcadores de servicios
+        serviciosMarkers.forEach(marker => {
+            map.removeLayer(marker);
+        });
+        serviciosMarkers = [];
+        
+        // Eliminar el círculo de búsqueda
+        if (searchCircle) {
+            map.removeLayer(searchCircle);
+            searchCircle = null;
+        }
+        
+        // Ocultar información
+        document.getElementById('serviceInfo').style.display = 'none';
+        
+        // Volver a centrar en el marcador principal
+        map.setView([{{ lat }}, {{ lon }}], 13);
+    }
 </script>
 {% endif %}
 
