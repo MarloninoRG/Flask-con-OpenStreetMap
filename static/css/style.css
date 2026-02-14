@@ -1,0 +1,122 @@
+/* ===== Reset básico ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== Fondo general ===== */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== Contenedor principal ===== */
+body > * {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 90%;
+    max-width: 600px;
+    animation: fadeIn 0.8s ease;
+}
+
+/* ===== Animación ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Títulos ===== */
+h1, h2, h3 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+/* ===== Texto ===== */
+p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/* ===== Enlaces ===== */
+a {
+    text-decoration: none;
+    color: white;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* ===== Formulario ===== */
+form {
+    margin-bottom: 20px;
+}
+
+input[type="text"] {
+    width: 70%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    outline: none;
+    transition: 0.3s;
+    font-size: 16px;
+}
+
+input[type="text"]:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 10px rgba(102,126,234,0.4);
+}
+
+/* ===== Botón ===== */
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #43e97b, #38f9d7);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* ===== Mensaje de error ===== */
+p {
+    font-size: 15px;
+}
+
+p:has(+ #map) {
+    color: #ff4d4d;
+    font-weight: bold;
+}
+
+/* ===== Mapa ===== */
+#map {
+    margin-top: 20px;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 3px solid #667eea;
+}

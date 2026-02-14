@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Mapa</title>
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet/dist/leaflet.css"
+    />
+</head>
+<body>
+
+<h2>Buscar un lugar</h2>
+
+<form method="POST">
+    <input type="text" name="lugar" placeholder="Ej. Paris, México" required>
+    <button type="submit">Buscar</button>
+</form>
+
+{% if error %}
+<p>No se encontró el lugar</p>
+{% endif %}
+
+{% if lat %}
+<h3>{{ nombre }}</h3>
+
+<div id="map" style="height: 400px;"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([{{ lat }}, {{ lon }}], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    L.marker([{{ lat }}, {{ lon }}])
+        .addTo(map)
+        .bindPopup("{{ nombre }}")
+        .openPopup();
+</script>
+{% endif %}
+
+</body>
+</html>
